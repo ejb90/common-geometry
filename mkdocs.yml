@@ -1,0 +1,123 @@
+site_name: common-geometry
+site_description: Backend-independent, unit-aware geometry recipes
+strict: true
+
+theme:
+  name: material
+  language: en
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - content.code.select
+    - navigation.footer
+    - navigation.indexes
+    - navigation.instant
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - toc.follow
+
+extra_css:
+  - stylesheets/extra.css
+
+nav:
+  - Home: index.md
+  - Introduction: introduction.md
+  - Guides:
+      - guides/index.md
+      - Installation: guides/installation.md
+      - Units and parameters: guides/units.md
+      - Definitions and instances: guides/definitions-and-instances.md
+      - Hierarchical locations: guides/hierarchical-locations.md
+      - Materials and metadata: guides/materials-and-metadata.md
+      - Data validation: guides/validation.md
+  - Examples:
+      - examples/index.md
+      - Getting started:
+          - Evaluated build123d bracket: examples/build123d-bracket.md
+          - Visualise in VS Code: examples/visualize-vscode.md
+          - Mixed units: examples/mixed-units.md
+          - Panel recipe: examples/panel.md
+      - Geometry:
+          - Primitive catalogue: examples/primitive-catalogue.md
+          - Complex polygonal part: examples/complex-polygon-part.md
+          - Extruded profiles: examples/extruded-profiles.md
+          - Revolved profile: examples/revolved-profile.md
+          - Sheet with a hole: examples/annular-sheet.md
+          - Boolean operations: examples/boolean-operations.md
+      - Placement and structure:
+          - Transformations: examples/transformations.md
+          - Nested assemblies: examples/nested-assemblies.md
+          - Evaluated assemblies: examples/evaluated-assemblies.md
+      - Inspection and validation:
+          - Planar sectioning: examples/sectioning.md
+          - Evaluated mixed units: examples/evaluated-mixed-units.md
+          - Validation and errors: examples/validation-errors.md
+      - Materials and provenance:
+          - Material assignment: examples/material-assignment.md
+          - Circle-derived material assembly: examples/material-location-assembly.md
+          - Source provenance: examples/source-provenance.md
+          - Semantic and occurrence metadata: examples/semantic-metadata.md
+  - Architecture:
+      - architecture/overview.md
+      - architecture/backends.md
+      - architecture/roadmap.md
+  - API reference:
+      - reference/index.md
+      - Constructors: reference/constructors.md
+      - build123d backend: reference/build123d.md
+      - Model records: reference/model.md
+      - Units: reference/units.md
+      - Materials: reference/materials.md
+      - Adapter protocols: reference/adapters.md
+  - Contributing:
+      - contributing/index.md
+      - Adding CAD and meshing backends: contributing/backends.md
+      - Quality gates: contributing/quality.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options:
+            docstring_style: google
+            members_order: source
+            merge_init_into_class: true
+            separate_signature: true
+            show_root_heading: true
+            show_source: true
+            show_symbol_type_heading: true
+            show_symbol_type_toc: true
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets:
+      base_path: .
+      check_paths: true
+  - pymdownx.superfences

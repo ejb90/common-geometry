@@ -1,0 +1,147 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "common-geometry"
+version = "0.1.0"
+description = "Backend-independent, unit-aware geometry recipes"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+authors = [{ name = "common-geometry contributors" }]
+dependencies = [
+    "build123d>=0.13,<0.14",
+    "pint>=0.24,<1",
+    "pydantic>=2.12,<3",
+]
+
+[project.optional-dependencies]
+mesh = ["gmsh>=4.13,<5", "meshio>=5.3,<6"]
+view = ["ocp-viewer>=1.4,<2"]
+vscode = ["ocp-vscode>=4.4,<5"]
+docs = [
+    "mkdocs>=1.6,<2",
+    "mkdocs-material>=9.8,<10",
+    "mkdocstrings[python]>=1.0.8,<2",
+    "pymdown-extensions>=12.3,<13",
+    "ruff>=0.8",
+]
+dev = [
+    "mypy>=1.13",
+    "pytest>=8.3",
+    "pytest-cov>=6",
+    "ruff>=0.8",
+    "ty>=1.1,<2",
+]
+
+[project.scripts]
+common-geometry = "common_geometry.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/common_geometry"]
+
+[tool.hatch.build.targets.sdist]
+include = ["docs", "examples", "mkdocs.yml", "src", "tests", "README.md"]
+
+[tool.pytest.ini_options]
+addopts = "--strict-markers --strict-config"
+testpaths = ["tests"]
+markers = [
+    "cad: exercises the build123d/OpenCASCADE backend",
+    "mesh: requires the optional meshing backend",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+exclude = ["geometry-package-implementation-brief.md"]
+
+[tool.ruff.format]
+# Ruff parses snippet directives inside Python fences as subtraction expressions.
+exclude = ["docs/examples/*.md"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    # Mutually exclusive docstring conventions: use D211 and D212.
+    "incorrect-blank-line-before-class",
+    "multi-line-summary-second-line",
+    # Ruff formatter compatibility exclusions.
+    "missing-trailing-comma",
+    "prohibited-trailing-comma",
+    "docstring-tab-indentation",
+    "triple-single-quotes",
+    "indentation-with-invalid-multiple",
+    "indentation-with-invalid-multiple-comment",
+    "over-indented",
+    "single-line-implicit-string-concatenation",
+    "multi-line-implicit-string-concatenation",
+    "bad-quotes-inline-string",
+    "bad-quotes-multiline-string",
+    "bad-quotes-docstring",
+    "avoidable-escaped-quote",
+    "tab-indentation",
+    # Copyright policy has not been selected for this provisional project.
+    "missing-copyright-notice",
+]
+preview = true
+
+[tool.ruff.lint.per-file-ignores]
+"examples/*.py" = ["print"] # Examples may print their result.
+"src/common_geometry/api/*.py" = [
+    "builtin-argument-shadowing", # The specified public API requires `id=`.
+    # CAD constructors expose descriptive keyword parameters rather than option records.
+    "too-many-arguments",
+    # Public methods document validation delegated to shared coercion helpers.
+    "docstring-extraneous-exception",
+    "invalid-function-name", # Public geometry constructors use nouns.
+]
+"src/common_geometry/backends/build123d.py" = [
+    # One explicit dispatch function keeps the supported-operation table auditable.
+    "complex-structure",
+    "too-many-branches",
+    "too-many-return-statements",
+]
+"src/common_geometry/model/records.py" = [
+    "builtin-argument-shadowing", # The specified public API requires `id=`.
+    # Pydantic resolves these annotations when rebuilding recursive models.
+    "typing-only-standard-library-import",
+]
+"tests/**/*.py" = ["assert"] # Pytest uses bare assertions.
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["common_geometry"]
+extra_checks = true
+strict_equality = true
+warn_unreachable = true
+enable_error_code = [
+    "explicit-override",
+    "ignore-without-code",
+    "mutable-override",
+    "redundant-expr",
+    "truthy-bool",
+    "truthy-iterable",
+    "unused-awaitable",
+]
+
+[tool.ty.analysis]
+strict-equality-semantics = true
+strict-generic-narrowing = true
+
+[tool.ty.rules]
+blanket-ignore-comment = "error"
+division-by-zero = "error"
+dynamic-function-decorator-return = "error"
+missing-type-argument = "error"
+possibly-missing-attribute = "error"
+possibly-missing-import = "error"
+possibly-unresolved-reference = "error"
+unsound-assignment = "error"
+unsound-return = "error"
+unsound-yield = "error"
+unsupported-dynamic-base = "error"
