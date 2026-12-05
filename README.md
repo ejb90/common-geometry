@@ -6,6 +6,8 @@ and OpenCASCADE evaluation; `common-geometry` adds a portable recipe graph, phys
 stable definition and occurrence identities, structured metadata, reusable assemblies,
 topology semantics, persistence, and meshing integration.
 
+**[Read the documentation](https://ejb90.github.io/common-geometry/)**
+
 It is the project skeleton described by
 [`geometry-package-implementation-brief.md`](geometry-package-implementation-brief.md).
 
