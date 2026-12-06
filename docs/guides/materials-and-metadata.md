@@ -12,6 +12,7 @@ from common_geometry.materials import MaterialDefinition
 
 steel = MaterialDefinition(
     id="material:steel-s355",
+    name="S355 steel",
     properties={
         "density": 7850 * u.kg / u.m**3,
         "elastic_modulus": 210 * u.GPa,
@@ -70,3 +71,23 @@ reference. This avoids silently selecting a material when combining incompatible
 See the complete [material assignment](../examples/material-assignment.md),
 [source provenance](../examples/source-provenance.md), and
 [semantic metadata](../examples/semantic-metadata.md) examples.
+
+## Report built objects
+
+After CAD evaluation, create an inventory from the measured leaf occurrences:
+
+```python
+from common_geometry.backends import Build123dBackend
+from common_geometry.reporting import build_manifest
+
+result = Build123dBackend().evaluate(body)
+manifest = build_manifest(result, materials=[steel])
+manifest.write_csv("objects.csv")
+manifest.write_json("objects.json")
+```
+
+Set `metadata={"name": "Pump casing", "material_id": steel.id}` on a part for a readable
+object name. Occurrences can override both keys. Names otherwise fall back to local location
+tags. Physical properties are resolved from the supplied material catalogue; missing density
+leaves mass unknown. The [complete manifest example](../examples/object-manifest.md) includes
+actual CSV and JSON output, hierarchy columns, and optional pandas DataFrame export.

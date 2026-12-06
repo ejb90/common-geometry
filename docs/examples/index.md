@@ -1,7 +1,8 @@
 # Examples
 
-Every example is a standalone Python program under `examples/`. They require only the core
-installation: no meshing or viewer extras are needed.
+Examples live under `examples/` as standalone Python programs or importable packages.
+Geometry evaluation requires only the core installation; the VS Code viewer example needs
+the optional `vscode` extra.
 
 ## Start with a complete model
 
@@ -26,6 +27,8 @@ installation: no meshing or viewer extras are needed.
 ## Explore recipes and validation
 
 - [Evaluated assemblies](evaluated-assemblies.md) demonstrates nested reusable occurrences.
+- [Objects across files](objects-across-files.md) organises parts into a package, imports
+  them into a subassembly, and reuses that subassembly in another file.
 - [Evaluated mixed units](evaluated-mixed-units.md) shows authored and native units together.
 - [Validation and capability errors](validation-errors.md) shows the package's failure modes.
 
@@ -33,6 +36,8 @@ installation: no meshing or viewer extras are needed.
 
 - [Material assignment](material-assignment.md) keeps unit-bearing properties separate from
   portable geometry metadata.
+- [Built-object manifest](object-manifest.md) exports names, assembly paths, positions,
+  material properties, measured volumes, densities, and masses to CSV, JSON, and pandas.
 - [Material and location assembly](material-location-assembly.md) places a revolved sphere,
   a box, and an explicit off-axis sphere inside a material-aware housing with location tags.
 - [Source provenance](source-provenance.md) records drawing, revision, requirements, and

@@ -67,6 +67,7 @@ nav:
       - Placement and structure:
           - Transformations: examples/transformations.md
           - Nested assemblies: examples/nested-assemblies.md
+          - Objects across files: examples/objects-across-files.md
           - Evaluated assemblies: examples/evaluated-assemblies.md
       - Inspection and validation:
           - Planar sectioning: examples/sectioning.md
@@ -74,6 +75,7 @@ nav:
           - Validation and errors: examples/validation-errors.md
       - Materials and provenance:
           - Material assignment: examples/material-assignment.md
+          - Built-object manifest: examples/object-manifest.md
           - Material and location assembly: examples/material-location-assembly.md
           - Source provenance: examples/source-provenance.md
           - Semantic and occurrence metadata: examples/semantic-metadata.md
@@ -88,6 +90,7 @@ nav:
       - Model records: reference/model.md
       - Units: reference/units.md
       - Materials: reference/materials.md
+      - Built-object manifests: reference/reporting.md
       - Adapter protocols: reference/adapters.md
   - Contributing:
       - contributing/index.md

@@ -21,3 +21,7 @@ meaningful tags; create explicit instances for every repeated occurrence.
 Assemblies preserve hierarchy. They do not fuse bodies or imply contact, partitioning, or a
 conformal mesh. See [hierarchical locations](hierarchical-locations.md) for traversal and
 complete occurrence paths.
+
+Definitions can live in separate Python modules and be imported wherever they are needed.
+See [objects across files](../examples/objects-across-files.md) for a complete directory
+layout with part files, package exports, nested assemblies, and an executable entry point.

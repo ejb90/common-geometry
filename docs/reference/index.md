@@ -8,4 +8,5 @@ exceptions, and compact examples live alongside the implementation.
 - [Model records](model.md)
 - [Units](units.md)
 - [Materials](materials.md)
+- [Built-object manifests](reporting.md)
 - [Adapter protocols](adapters.md)

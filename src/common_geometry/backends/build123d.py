@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, TypeAlias, cast
 
 import build123d as bd
 
-from common_geometry.backends.protocols import BackendCapabilities, EvaluatedResult
+from common_geometry.backends.protocols import BackendCapabilities, EvaluatedObject, EvaluatedResult
 from common_geometry.exceptions import (
     BackendEvaluationError,
     InvalidGeometryError,
@@ -17,6 +18,8 @@ from common_geometry.parameters.units import Quantity, units
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+
+    from common_geometry.model import OccurrenceContext
 
 NativeShape: TypeAlias = bd.Shape[Any]
 
@@ -113,6 +116,7 @@ class Build123dBackend:
         topology: dict[str, tuple[NativeShape, ...]] = {}
         try:
             native = self._evaluate_model(model, topology)
+            objects = self._measure_objects(model, topology)
         except (InvalidGeometryError, UnsupportedCapabilityError):
             raise
         except Exception as error:
@@ -122,6 +126,26 @@ class Build123dBackend:
             native=native,
             topology=cast("dict[str, tuple[object, ...]]", topology),
             provenance={"backend": self.name, "native_length_unit": "millimetre"},
+            root_id=model.id,
+            objects=objects,
+        )
+
+    @staticmethod
+    def _measure_objects(
+        model: Definition | AssemblyDefinition,
+        topology: Mapping[str, tuple[NativeShape, ...]],
+    ) -> tuple[EvaluatedObject, ...]:
+        if isinstance(model, Definition):
+            return (_measure_object(model, model.id, topology),)
+        return tuple(
+            _measure_object(
+                occurrence.instance.definition,
+                occurrence.path.location_tag,
+                topology,
+                occurrence=occurrence,
+            )
+            for occurrence in model.occurrences()
+            if isinstance(occurrence.instance.definition, Definition)
         )
 
     def _evaluate_model(
@@ -319,6 +343,32 @@ class Build123dBackend:
                 raise InvalidGeometryError(message)
             result = combined
         return result
+
+
+def _measure_object(
+    definition: Definition,
+    path: str,
+    topology: Mapping[str, tuple[NativeShape, ...]],
+    *,
+    occurrence: OccurrenceContext | None = None,
+) -> EvaluatedObject:
+    solids = [solid for shape in topology[path] for solid in shape.solids()]
+    return EvaluatedObject(
+        path=path,
+        tag=occurrence.instance.tag if occurrence else definition.id,
+        tag_hierarchy=occurrence.path.segments if occurrence else (definition.id,),
+        parent_path=occurrence.parent_path.location_tag if occurrence else None,
+        depth=len(occurrence.path.segments) - 1 if occurrence else 0,
+        definition_id=definition.id,
+        occurrence_id=occurrence.instance.id if occurrence else None,
+        operation=definition.operation,
+        position=occurrence.world_transform.translation if occurrence else (0 * units.mm,) * 3,
+        metadata=MappingProxyType(
+            dict(occurrence.effective_metadata if occurrence else definition.metadata)
+        ),
+        volume=sum(solid.volume for solid in solids) * units.mm**3 if solids else None,
+        surface_area=sum(solid.area for solid in solids) * units.mm**2 if solids else None,
+    )
 
 
 def evaluate(model: Definition | AssemblyDefinition) -> EvaluatedResult:

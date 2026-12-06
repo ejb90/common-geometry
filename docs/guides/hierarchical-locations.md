@@ -71,3 +71,23 @@ machine = Assembly(id="machine", children=[left, right])
 
 Sibling tags and occurrence IDs must be unique. `/` is reserved as the rendered path
 separator and cannot appear inside a local tag.
+
+## Location fields in exported manifests
+
+The [built-object manifest](../examples/object-manifest.md) exports each part's local tag
+and its complete hierarchy explicitly. For the pump in the first skid, JSON contains:
+
+```json
+{
+  "tag": "pump-1",
+  "tag_hierarchy": ["plant", "skid-a", "pump-1"],
+  "path": "plant/skid-a/pump-1",
+  "parent_path": "plant/skid-a",
+  "depth": 2
+}
+```
+
+`tag_hierarchy` begins with the root assembly ID and includes the object's own tag last.
+The second skid's pump has the same local `tag` and a different hierarchy:
+`["plant", "skid-b", "pump-1"]`. CSV JSON-encodes this list in a cell, and DataFrames retain
+it as a list.

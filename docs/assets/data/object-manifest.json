@@ -1,0 +1,149 @@
+{
+  "format_version": 1,
+  "root_id": "machine",
+  "provenance": {
+    "backend": "build123d",
+    "native_length_unit": "millimetre"
+  },
+  "object_count": 2,
+  "total_volume": {
+    "value": 1113.0973355292324,
+    "unit": "millimeter ** 3"
+  },
+  "total_mass": {
+    "value": 0.008009467243096216,
+    "unit": "kilogram"
+  },
+  "objects": [
+    {
+      "name": "Mounting block",
+      "tag": "base",
+      "tag_hierarchy": [
+        "machine",
+        "module-a",
+        "base"
+      ],
+      "path": "machine/module-a/base",
+      "parent_path": "machine/module-a",
+      "depth": 2,
+      "definition_id": "block",
+      "occurrence_id": "block-001",
+      "operation": "box",
+      "material_id": "steel-s355",
+      "material": {
+        "id": "steel-s355",
+        "name": "S355 steel",
+        "properties": {
+          "density": {
+            "value": 7.85,
+            "unit": "gram / centimeter ** 3"
+          },
+          "elastic_modulus": {
+            "value": 210.0,
+            "unit": "gigapascal"
+          }
+        },
+        "source_uri": "urn:example:materials:S355",
+        "source_version": "rev-4"
+      },
+      "volume": {
+        "value": 999.9999999999998,
+        "unit": "millimeter ** 3"
+      },
+      "surface_area": {
+        "value": 599.9999999999999,
+        "unit": "millimeter ** 2"
+      },
+      "density": {
+        "value": 7849.999999999999,
+        "unit": "kilogram / meter ** 3"
+      },
+      "mass": {
+        "value": 0.007849999999999998,
+        "unit": "kilogram"
+      },
+      "position": [
+        {
+          "value": 0.0,
+          "unit": "millimeter"
+        },
+        {
+          "value": 20.0,
+          "unit": "millimeter"
+        },
+        {
+          "value": 0.0,
+          "unit": "millimeter"
+        }
+      ],
+      "metadata": {
+        "name": "Mounting block",
+        "material_id": "steel-s355"
+      },
+      "issues": []
+    },
+    {
+      "name": "Acetal ball",
+      "tag": "ball",
+      "tag_hierarchy": [
+        "machine",
+        "module-a",
+        "ball"
+      ],
+      "path": "machine/module-a/ball",
+      "parent_path": "machine/module-a",
+      "depth": 2,
+      "definition_id": "ball",
+      "occurrence_id": "ball-001",
+      "operation": "sphere",
+      "material_id": "acetal",
+      "material": {
+        "id": "acetal",
+        "name": "Acetal",
+        "properties": {
+          "density": {
+            "value": 1410.0,
+            "unit": "kilogram / meter ** 3"
+          }
+        },
+        "source_uri": null,
+        "source_version": null
+      },
+      "volume": {
+        "value": 113.09733552923255,
+        "unit": "millimeter ** 3"
+      },
+      "surface_area": {
+        "value": 113.09733552923255,
+        "unit": "millimeter ** 2"
+      },
+      "density": {
+        "value": 1410.0,
+        "unit": "kilogram / meter ** 3"
+      },
+      "mass": {
+        "value": 0.0001594672430962179,
+        "unit": "kilogram"
+      },
+      "position": [
+        {
+          "value": 20.0,
+          "unit": "millimeter"
+        },
+        {
+          "value": 20.0,
+          "unit": "millimeter"
+        },
+        {
+          "value": 0.0,
+          "unit": "millimeter"
+        }
+      ],
+      "metadata": {
+        "name": "Acetal ball",
+        "material_id": "acetal"
+      },
+      "issues": []
+    }
+  ]
+}

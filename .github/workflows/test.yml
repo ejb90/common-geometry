@@ -66,6 +66,9 @@ jobs:
       - name: Install test dependencies
         run: uv sync --extra dev
 
+      - name: Run the multi-file assembly example
+        run: uv run python -m examples.multi_file_assembly
+
       - name: Test with pytest
         run: >-
           uv run pytest
@@ -87,6 +90,22 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: junit.xml
+
+  syntax:
+    # build123d currently requires Python <3.15. Check source compatibility on
+    # 3.15 without claiming that its CAD dependencies can run there yet.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.15
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.15"
+
+      - name: Check Python 3.15 syntax without CAD dependencies
+        run: python -m compileall -q src examples tests
 
   build:
     runs-on: ubuntu-latest

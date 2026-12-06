@@ -19,3 +19,4 @@ class MaterialDefinition:
     properties: Mapping[str, Quantity] = field(default_factory=dict)
     source_uri: str | None = None
     source_version: str | None = None
+    name: str | None = None
