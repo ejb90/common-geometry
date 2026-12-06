@@ -47,6 +47,7 @@ _COLUMNS = (
     "y_mm",
     "z_mm",
     "material_properties",
+    "material_definition",
     "metadata",
     "issues",
 )
@@ -102,15 +103,7 @@ class ObjectRecord(EvaluatedObject):
         """
         material = None
         if self.material is not None:
-            material = {
-                "id": self.material.id,
-                "name": self.material.name,
-                "properties": {
-                    key: _quantity_data(value) for key, value in self.material.properties.items()
-                },
-                "source_uri": self.material.source_uri,
-                "source_version": self.material.source_version,
-            }
+            material = self.material.to_dict()
         return {
             "name": self.name,
             "tag": self.tag,
@@ -206,6 +199,7 @@ class ObjectManifest:
                 else None,
                 mass_kg=float(item.mass.to(units.kg).magnitude) if item.mass is not None else None,
                 material_properties=data["material"]["properties"] if item.material else {},
+                material_definition=data["material"],
                 metadata=dict(item.metadata),
                 issues=list(item.issues),
             )
@@ -224,7 +218,13 @@ class ObjectManifest:
         writer = csv.DictWriter(output, fieldnames=_COLUMNS)
         writer.writeheader()
         for row in self.to_rows():
-            for key in ("tag_hierarchy", "material_properties", "metadata", "issues"):
+            for key in (
+                "tag_hierarchy",
+                "material_properties",
+                "material_definition",
+                "metadata",
+                "issues",
+            ):
                 row[key] = json.dumps(row[key], allow_nan=False)
             writer.writerow(row)
         return output.getvalue()
@@ -305,10 +305,10 @@ def _record(item: EvaluatedObject, catalogue: Mapping[str, MaterialDefinition]) 
         issues.append(
             "material not assigned" if material_id is None else f"unknown material: {material_id}"
         )
-    elif "density" not in material.properties:
+    elif material.resolved_density is None:
         issues.append(f"density missing for material: {material.id}")
     else:
-        density = _density(material.properties["density"], material.id)
+        density = _density(material.resolved_density, material.id)
     if item.volume is None:
         issues.append("object contains no solids; volume and mass are unknown")
     mass = (

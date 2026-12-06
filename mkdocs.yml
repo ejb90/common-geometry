@@ -45,6 +45,7 @@ nav:
   - Guides:
       - guides/index.md
       - Installation: guides/installation.md
+      - VS Code visualisation: guides/vscode-visualisation.md
       - Units and parameters: guides/units.md
       - Definitions and instances: guides/definitions-and-instances.md
       - Hierarchical locations: guides/hierarchical-locations.md

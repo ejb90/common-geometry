@@ -56,12 +56,14 @@ floating-point differences from whole numbers are normal CAD measurement results
 ### CSV
 
 CSV uses numeric columns with units in their names. Unknown values are blank. Tag hierarchies,
-full material properties, and object metadata are JSON-encoded cells, with normal CSV quoting.
+material properties, full material definitions, and object metadata are JSON-encoded cells,
+with normal CSV quoting. `material_definition` retains composition, initial/reference states, modelling references,
+and optional property groups alongside provenance.
 
 ```csv
-name,tag,tag_hierarchy,path,parent_path,depth,definition_id,occurrence_id,operation,material_id,material_name,volume_mm3,surface_area_mm2,density_kg_m3,mass_kg,x_mm,y_mm,z_mm,material_properties,metadata,issues
-Mounting block,base,"[""machine"", ""module-a"", ""base""]",machine/module-a/base,machine/module-a,2,block,block-001,box,steel-s355,S355 steel,999.9999999999998,599.9999999999999,7849.999999999999,0.007849999999999998,0.0,20.0,0.0,"{""density"": {""value"": 7.85, ""unit"": ""gram / centimeter ** 3""}, ""elastic_modulus"": {""value"": 210.0, ""unit"": ""gigapascal""}}","{""name"": ""Mounting block"", ""material_id"": ""steel-s355""}",[]
-Acetal ball,ball,"[""machine"", ""module-a"", ""ball""]",machine/module-a/ball,machine/module-a,2,ball,ball-001,sphere,acetal,Acetal,113.09733552923255,113.09733552923255,1410.0,0.0001594672430962179,20.0,20.0,0.0,"{""density"": {""value"": 1410.0, ""unit"": ""kilogram / meter ** 3""}}","{""name"": ""Acetal ball"", ""material_id"": ""acetal""}",[]
+name,tag,tag_hierarchy,path,parent_path,depth,definition_id,occurrence_id,operation,material_id,material_name,volume_mm3,surface_area_mm2,density_kg_m3,mass_kg,x_mm,y_mm,z_mm,material_properties,material_definition,metadata,issues
+Mounting block,base,"[""machine"", ""module-a"", ""base""]",machine/module-a/base,machine/module-a,2,block,block-001,box,steel-s355,S355 steel,999.9999999999998,599.9999999999999,7849.999999999999,0.007849999999999998,0.0,20.0,0.0,"{""density"": {""value"": 7.85, ""unit"": ""gram / centimeter ** 3""}, ""elastic_modulus"": {""value"": 210.0, ""unit"": ""gigapascal""}}","{""id"": ""steel-s355"", ""properties"": {""density"": {""value"": 7.85, ""unit"": ""gram / centimeter ** 3""}, ""elastic_modulus"": {""value"": 210.0, ""unit"": ""gigapascal""}}, ""source_uri"": ""urn:example:materials:S355"", ""source_version"": ""rev-4"", ""name"": ""S355 steel"", ""description"": null, ""density"": null, ""initial_state"": null, ""reference_state"": null, ""state"": null, ""composition"": null, ""mechanical"": null, ""thermal"": null, ""modelling"": []}","{""name"": ""Mounting block"", ""material_id"": ""steel-s355""}",[]
+Acetal ball,ball,"[""machine"", ""module-a"", ""ball""]",machine/module-a/ball,machine/module-a,2,ball,ball-001,sphere,acetal,Acetal,113.09733552923255,113.09733552923255,1410.0,0.0001594672430962179,20.0,20.0,0.0,"{""density"": {""value"": 1410.0, ""unit"": ""kilogram / meter ** 3""}}","{""id"": ""acetal"", ""properties"": {""density"": {""value"": 1410.0, ""unit"": ""kilogram / meter ** 3""}}, ""source_uri"": null, ""source_version"": null, ""name"": ""Acetal"", ""description"": null, ""density"": null, ""initial_state"": null, ""reference_state"": null, ""state"": null, ""composition"": null, ""mechanical"": null, ""thermal"": null, ""modelling"": []}","{""name"": ""Acetal ball"", ""material_id"": ""acetal""}",[]
 ```
 
 ### JSON
@@ -104,7 +106,6 @@ object metadata, issues, and report totals. Unknown quantities are `null`.
       "material_id": "steel-s355",
       "material": {
         "id": "steel-s355",
-        "name": "S355 steel",
         "properties": {
           "density": {
             "value": 7.85,
@@ -116,7 +117,17 @@ object metadata, issues, and report totals. Unknown quantities are `null`.
           }
         },
         "source_uri": "urn:example:materials:S355",
-        "source_version": "rev-4"
+        "source_version": "rev-4",
+        "name": "S355 steel",
+        "description": null,
+        "density": null,
+        "initial_state": null,
+        "reference_state": null,
+        "state": null,
+        "composition": null,
+        "mechanical": null,
+        "thermal": null,
+        "modelling": []
       },
       "volume": {
         "value": 999.9999999999998,
@@ -171,7 +182,6 @@ object metadata, issues, and report totals. Unknown quantities are `null`.
       "material_id": "acetal",
       "material": {
         "id": "acetal",
-        "name": "Acetal",
         "properties": {
           "density": {
             "value": 1410.0,
@@ -179,7 +189,17 @@ object metadata, issues, and report totals. Unknown quantities are `null`.
           }
         },
         "source_uri": null,
-        "source_version": null
+        "source_version": null,
+        "name": "Acetal",
+        "description": null,
+        "density": null,
+        "initial_state": null,
+        "reference_state": null,
+        "state": null,
+        "composition": null,
+        "mechanical": null,
+        "thermal": null,
+        "modelling": []
       },
       "volume": {
         "value": 113.09733552923255,
@@ -230,8 +250,8 @@ df = manifest.to_dataframe()
 print(df[["name", "tag", "tag_hierarchy", "path", "volume_mm3", "mass_kg"]])
 ```
 
-`tag_hierarchy`, `material_properties`, `metadata`, and `issues` remain dictionaries or lists in the
-DataFrame. Use `to_rows()` for the same information without installing pandas. To run the
+`tag_hierarchy`, `material_properties`, `material_definition`, `metadata`, and `issues` remain
+dictionaries or lists in the DataFrame. Use `to_rows()` for the same information without installing pandas. To run the
 example and also print its DataFrame:
 
 ```bash

@@ -6,25 +6,15 @@ passed to the viewer.
 
 ## Set up the viewer
 
-1. Install **OCP CAD Viewer** from the VS Code Marketplace.
-2. Install the Python-side integration in this project:
+Complete the [VS Code visualisation setup guide](../guides/vscode-visualisation.md) first.
+It covers installing the extension and Python integration, selecting the project
+interpreter, starting the viewer, and troubleshooting the connection.
 
-    ```bash
-    uv sync --extra vscode
-    ```
+With the viewer running, execute this example from VS Code's integrated terminal:
 
-3. Select the project environment through **Command Palette → Python: Select Interpreter →
-   `.venv/bin/python`**.
-4. Open the OCP CAD Viewer from the VS Code Activity Bar.
-5. Expand **Viewer Manager** and click the start button beside the `ocp_vscode` viewer. Wait
-   until it reports that the viewer is running. Merely installing the extension does not
-   guarantee that its viewer process has started.
-6. Run the example with VS Code's **Run Without Debugging** command, or from its integrated
-   terminal:
-
-    ```bash
-    uv run --extra vscode examples/visualise_vscode.py
-    ```
+```bash
+uv run --extra vscode examples/visualise_vscode.py
+```
 
 The completed shape appears in the viewer, where it can be rotated, sectioned, measured,
 hidden, and inspected by topology type.

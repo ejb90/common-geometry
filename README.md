@@ -96,6 +96,9 @@ and run the visualisation example with its optional Python integration:
 uv run --extra vscode examples/visualise_vscode.py
 ```
 
+See [Set up VS Code for visualisation](docs/guides/vscode-visualisation.md) for interpreter
+selection, viewer startup, and troubleshooting.
+
 ## Layout
 
 - `api`: public typed constructors and operations

@@ -37,6 +37,9 @@ uv sync --extra vscode
 The `vscode` extra cannot install the editor extension itself. It only provides the
 `ocp_vscode` Python package used to send evaluated objects to the extension.
 
+Follow [Set up VS Code for visualisation](vscode-visualisation.md) to select the project
+interpreter, start the viewer, check the connection, and troubleshoot common problems.
+
 ## Meshing
 
 Install Gmsh and meshio support separately:

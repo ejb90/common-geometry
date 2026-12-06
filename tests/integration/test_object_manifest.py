@@ -14,7 +14,13 @@ from common_geometry import Assembly, Box, Circle, Difference, Scale
 from common_geometry import units as u
 from common_geometry.backends import Build123dBackend, EvaluatedResult
 from common_geometry.exceptions import InvalidGeometryError
-from common_geometry.materials import MaterialDefinition
+from common_geometry.materials import (
+    Composition,
+    CompositionComponent,
+    MaterialDefinition,
+    MaterialState,
+    ModellingReference,
+)
 from common_geometry.reporting import build_manifest
 
 if TYPE_CHECKING:
@@ -275,3 +281,52 @@ def test_dataframe_export_or_actionable_optional_dependency_error() -> None:
         assert "mass_kg" in frame.columns
         assert "tag" in frame.columns
         assert "tag_hierarchy" in frame.columns
+
+
+def test_rich_material_survives_json_and_csv_and_named_density_drives_mass() -> None:
+    """Use first-class density and retain the entire material in tabular exports."""
+    material = MaterialDefinition(
+        id="copper",
+        density=8.96 * u.g / u.cm**3,
+        composition=Composition(
+            basis="atom", components=(CompositionComponent("Cu", "element", 1),)
+        ),
+        modelling=(ModellingReference(code="solver", name="Cu", library="example"),),
+    )
+    cube = Box(
+        length=1, width=1, height=1, units=u.cm, id="cube", metadata={"material_id": material.id}
+    )
+    manifest = build_manifest(Build123dBackend().evaluate(cube), materials=[material])
+    assert manifest.total_mass is not None
+    assert manifest.total_mass.to(u.g).magnitude == pytest.approx(_COPPER_MASS_G)
+    data = json.loads(manifest.to_json())["objects"][0]["material"]
+    assert data == material.to_dict()
+    row = next(csv.DictReader(StringIO(manifest.to_csv())))
+    assert json.loads(row["material_definition"]) == data
+    assert json.loads(row["material_properties"])["density"] == data["density"]
+
+
+def test_state_densities_and_library_references_do_not_imply_report_density() -> None:
+    """Retain null report density and state data until the caller resolves nominal density."""
+    material = MaterialDefinition(
+        id="external",
+        density=None,
+        properties={"density": None},
+        initial_state=MaterialState(density=1 * u.g / u.cm**3),
+        reference_state=MaterialState(density=0.9 * u.g / u.cm**3),
+        modelling=(ModellingReference(code="solver", name="card", library="external"),),
+    )
+    cube = Box(
+        length=1, width=1, height=1, units=u.cm, id="cube", metadata={"material_id": material.id}
+    )
+    manifest = build_manifest(Build123dBackend().evaluate(cube), materials=[material])
+    assert manifest.total_mass is None
+    assert manifest.objects[0].density is None
+    assert manifest.objects[0].issues == ("density missing for material: external",)
+    data = json.loads(manifest.to_json())["objects"][0]["material"]
+    assert data["density"] is None
+    assert data["properties"]["density"] is None
+    assert data["initial_state"]["density"]["value"] == 1
+    assert (
+        json.loads(next(csv.DictReader(StringIO(manifest.to_csv())))["material_definition"]) == data
+    )

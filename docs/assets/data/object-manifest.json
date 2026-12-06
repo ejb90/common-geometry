@@ -32,7 +32,6 @@
       "material_id": "steel-s355",
       "material": {
         "id": "steel-s355",
-        "name": "S355 steel",
         "properties": {
           "density": {
             "value": 7.85,
@@ -44,7 +43,17 @@
           }
         },
         "source_uri": "urn:example:materials:S355",
-        "source_version": "rev-4"
+        "source_version": "rev-4",
+        "name": "S355 steel",
+        "description": null,
+        "density": null,
+        "initial_state": null,
+        "reference_state": null,
+        "state": null,
+        "composition": null,
+        "mechanical": null,
+        "thermal": null,
+        "modelling": []
       },
       "volume": {
         "value": 999.9999999999998,
@@ -99,7 +108,6 @@
       "material_id": "acetal",
       "material": {
         "id": "acetal",
-        "name": "Acetal",
         "properties": {
           "density": {
             "value": 1410.0,
@@ -107,7 +115,17 @@
           }
         },
         "source_uri": null,
-        "source_version": null
+        "source_version": null,
+        "name": "Acetal",
+        "description": null,
+        "density": null,
+        "initial_state": null,
+        "reference_state": null,
+        "state": null,
+        "composition": null,
+        "mechanical": null,
+        "thermal": null,
+        "modelling": []
       },
       "volume": {
         "value": 113.09733552923255,
