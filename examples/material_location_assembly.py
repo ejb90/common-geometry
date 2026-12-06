@@ -1,15 +1,14 @@
-"""Build a material-aware box assembly from one shared circular profile."""
+"""Build a material-aware housing containing a revolved sphere, box, and explicit sphere."""
 
 from common_geometry import (
     Assembly,
     Box,
     Circle,
     Difference,
-    Extrude,
     Intersection,
     Rectangle,
     Revolve,
-    Rotate,
+    Sphere,
     Translate,
 )
 from common_geometry import units as u
@@ -35,7 +34,7 @@ copper = MaterialDefinition(
     source_version="2025-09",
 )
 
-# One authored circle drives both downstream solids.
+# A circular profile supplies the revolved sphere.
 circle = Circle(
     radius=5,
     units=u.mm,
@@ -58,14 +57,22 @@ sphere = Revolve(
     metadata={"material_id": polymer.id, "source:operation": "revolve semicircle"},
 )
 
-# Extrude the original circle, rotate the cylinder axis, and retain result metadata explicitly.
-cylinder = Extrude(circle, distance=10 * u.mm, id="payload.cylinder.extruded")
-rotated_cylinder = Rotate(
-    cylinder,
-    angle=90 * u.degree,
-    axis=(0, 1, 0),
-    id="payload.cylinder",
-    metadata={"material_id": copper.id, "source:operation": "extrude and rotate circle"},
+# Use a copper box as the second payload object.
+box = Box(
+    length=10,
+    width=8,
+    height=8,
+    units=u.mm,
+    id="payload.box",
+    metadata={"material_id": copper.id},
+)
+
+# Author the third payload object directly rather than revolving another profile.
+off_axis_sphere = Sphere(
+    radius=3,
+    units=u.mm,
+    id="payload.sphere.explicit",
+    metadata={"material_id": polymer.id},
 )
 
 sphere_instance = sphere.instance(
@@ -74,15 +81,21 @@ sphere_instance = sphere.instance(
     position=(-12 * u.mm, 0, 0),
     metadata={"inspection:serial": "SPHERE-001"},
 )
-cylinder_instance = rotated_cylinder.instance(
-    id="cylinder-occurrence",
-    tag="cylinder-right",
+box_instance = box.instance(
+    id="box-occurrence",
+    tag="box-right",
     position=(8 * u.mm, 0, 0),
-    metadata={"inspection:serial": "CYLINDER-001"},
+    metadata={"inspection:serial": "BOX-001"},
+)
+off_axis_sphere_instance = off_axis_sphere.instance(
+    id="sphere-off-axis-occurrence",
+    tag="sphere-off-axis",
+    position=(0, 7 * u.mm, 4 * u.mm),
+    metadata={"inspection:serial": "SPHERE-002"},
 )
 payload = Assembly(
     id="payload-definition",
-    children=[sphere_instance, cylinder_instance],
+    children=[sphere_instance, box_instance, off_axis_sphere_instance],
     metadata={"assembly:role": "internal payload"},
 )
 
@@ -114,6 +127,8 @@ for occurrence in model.occurrences():
     print(f"  {occurrence.path.location_tag:48} {material_id}")
 
 sphere_native = result.topology["demo-system/payload-definition/sphere-left"][0]
-cylinder_native = result.topology["demo-system/payload-definition/cylinder-right"][0]
-print(f"Sphere volume:   {sphere_native.volume:.3f} mm³")
-print(f"Cylinder volume: {cylinder_native.volume:.3f} mm³")
+box_native = result.topology["demo-system/payload-definition/box-right"][0]
+off_axis_sphere_native = result.topology["demo-system/payload-definition/sphere-off-axis"][0]
+print(f"Revolved sphere volume: {sphere_native.volume:.3f} mm³")
+print(f"Box volume:             {box_native.volume:.3f} mm³")
+print(f"Explicit sphere volume: {off_axis_sphere_native.volume:.3f} mm³")

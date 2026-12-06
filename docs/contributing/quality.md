@@ -3,6 +3,10 @@
 The repository treats formatting, lint, both type checkers, tests, and strict documentation
 builds as required gates.
 
+Example pages embed their standalone programs in ordinary fenced code blocks so they render
+in both Markdown viewers and the documentation site. When changing an example under
+`examples/`, update the matching code block under `docs/examples/` to keep the two identical.
+
 ```bash
 uv sync --extra dev --extra docs
 uv run ruff format --check .

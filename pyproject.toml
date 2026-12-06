@@ -57,7 +57,7 @@ target-version = "py311"
 exclude = ["geometry-package-implementation-brief.md"]
 
 [tool.ruff.format]
-# Ruff parses snippet directives inside Python fences as subtraction expressions.
+# Keep embedded executable examples identical to their standalone source files.
 exclude = ["docs/examples/*.md"]
 
 [tool.ruff.lint]

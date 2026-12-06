@@ -33,8 +33,8 @@ installation: no meshing or viewer extras are needed.
 
 - [Material assignment](material-assignment.md) keeps unit-bearing properties separate from
   portable geometry metadata.
-- [Circle-derived material assembly](material-location-assembly.md) derives a sphere and
-  rotated cylinder from one circle inside a material-aware box assembly with location tags.
+- [Material and location assembly](material-location-assembly.md) places a revolved sphere,
+  a box, and an explicit off-axis sphere inside a material-aware housing with location tags.
 - [Source provenance](source-provenance.md) records drawing, revision, requirements, and
   feature-level origins.
 - [Semantic and occurrence metadata](semantic-metadata.md) adds solver boundaries, mesh
