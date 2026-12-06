@@ -2,6 +2,9 @@
 
 `common-geometry` separates physical properties from portable semantic annotations.
 
+Explore the runnable [material recipes](../examples/material-recipes.md) for tabbed variants
+of physical data, library references, mixture bases, and compression conventions.
+
 ## Physical material records
 
 Use `MaterialDefinition` for identity, bulk state, provenance, and optional domain data.
@@ -159,14 +162,115 @@ mixture = MaterialDefinition(
 )
 ```
 
-Every composition must be non-empty, contain unique `(kind, name)` entries, and have finite
-fractions in `(0, 1]` summing to one within an absolute tolerance of `1e-8`. Fractions are
-never silently normalized. Compound fractions use mass, mole (formula units), or volume;
-atom fractions accept only elements and isotopes. Isotopes cannot have sub-compositions.
+A directly constructed `Composition` must be non-empty, contain unique `(kind, name)`
+entries, and have finite fractions in `(0, 1]` summing to one within an absolute tolerance of
+`1e-8`. Use `Composition.from_amounts` when you have measured masses, volumes, mole amounts,
+atom counts, percentages, or other relative proportions instead of fractions.
 
-Names are authored identifiers. No isotope abundance lookup, formula parsing, validation of
-chemical identities, conversion between fraction bases, or mixture density calculation is
-performed. Set bulk density independently when mass calculations are required.
+### Normalise measured ingredient amounts
+
+```python
+from common_geometry import units as u
+from common_geometry.materials import Composition, CompositionAmount
+
+weighed = Composition.from_amounts(
+    basis="mass",
+    components=(
+        CompositionAmount("Fe", "element", 25 * u.g),
+        CompositionAmount("Cr", "element", 0.075 * u.kg),
+    ),
+)
+# Mass fractions: Fe = 0.25, Cr = 0.75.
+```
+
+Compatible quantities are converted before dividing by the total. Bare numbers also work:
+`amount=80` and `amount=20` give fractions 0.8 and 0.2 on the selected basis. A recipe must
+use quantities throughout or bare relative amounts throughout; a number alongside `1 * u.kg`
+does not acquire an assumed unit. All inputs must be finite and non-negative. Zero-amount
+ingredients are omitted; empty recipes and zero totals are rejected. Repeated nonzero
+`(kind, name)` entries are rejected rather than merged ambiguously. Input amounts and nested
+compositions are not modified. The returned composition retains normalised fractions, rather
+than the original measured amounts or total recipe mass.
+
+| Recipe basis | Quantity inputs |
+| --- | --- |
+| `mass` | Compatible masses such as g and kg |
+| `volume` | Compatible volumes such as ml and litre |
+| `mole` | Amounts of substance such as mol and mmol; compounds count formula units |
+| `atom` | Dimensionless counts or percentages; elements and isotopes only |
+
+Normalisation occurs independently for each nested recipe. All relative input values must
+share the declared basis. Converting mass fractions to atom fractions requires chemical
+masses and is performed by the expansion helpers below, rather than by amount normalisation.
+
+### Expand to full elemental or isotopic fractions
+
+```python
+from common_geometry.materials import expand_elementals, expand_isotopics
+
+# Resolve either a directly authored composition or one normalized from measured amounts.
+elementals = expand_elementals(weighed, basis="mass")
+isotopics = expand_isotopics(weighed, basis="atom")
+
+for component in isotopics.components:
+    print(component.name, component.fraction)
+```
+
+Both helpers accept mixtures of elements, explicit isotopes, compounds, and nested
+compositions on any supported input basis. They return new, flat `Composition` records
+containing only elements or only isotopes, with repeated species aggregated and fractions
+normalised to one. Output bases are `atom` (default) and `mass`. Compound formula counts,
+atomic masses, and natural isotope abundances come from
+[`periodictable`](https://periodictable.readthedocs.io/en/latest/), a core dependency with
+bundled data; no online lookup or external solver library is used. Expansion provenance
+records `chemistry_provider`, `chemistry_version`, and `expansion` on the returned composition,
+and is retained in material exports. The lockfile pins the installed data-provider version.
+
+- Elements without supplied isotopics use natural isotope abundances. Explicit isotope
+  identities and nested enrichment take precedence for that constituent; other constituents
+  containing the same element still use their own declared or natural distribution.
+- Isotope inputs accept `B-10`, `10-B`, `B[10]`, and aliases such as `D` and `T`. Expanded
+  names use `symbol-mass`, such as `B-10` or `H-2`. Element inputs use case-sensitive symbols.
+- Compound names without nested chemistry must be parseable formulas, such as `H2O`,
+  `Ca(OH)2`, or `H[2]2O`.
+  Formula-level isotope labels are preserved. Expansion counts nuclei using neutral atomic
+  masses; ion charge and electron mass changes are not modelled.
+- A nested element composition must contain only that element. A nested compound
+  composition must match its formula's elemental stoichiometry and any explicit isotope
+  constraints. Formula-unit size is retained when that compound participates in a mole recipe.
+  A project-specific compound label can be expanded from a complete nested composition in
+  mass- or volume-basis parent recipes. A mole-basis parent needs a parseable formula to
+  define how many atoms constitute one formula unit.
+- Volume-basis constituents require positive, unit-bearing `density` values on each
+  `CompositionComponent` or `CompositionAmount`. Those densities convert volume proportions
+  to mass proportions before chemical expansion. No default elemental or bulk density is
+  substituted. For example:
+
+  ```python
+  volumes = Composition.from_amounts(
+      basis="volume",
+      components=(
+          CompositionAmount("H2O", "compound", 50 * u.ml, density=1 * u.g / u.cm**3),
+          CompositionAmount("C2H6O", "compound", 50 * u.ml, density=0.8 * u.g / u.cm**3),
+      ),
+  )
+  isotopics_by_mass = expand_isotopics(volumes, basis="mass")
+  ```
+
+These densities are illustrative. They do not determine mixture volume additivity or bulk
+material density. Set top-level material density independently when reporting geometry mass.
+
+If natural isotope abundances or required atomic masses are unavailable, isotopic expansion
+raises `InvalidGeometryError`; supply explicit isotopics for elements without a natural
+abundance distribution. Elemental expansion may still use the tabulated elemental mass.
+Unknown or opaque library identifiers can remain in authored declarations, but must be
+resolved to chemical identities before expansion. Neither helper silently returns a partial
+composition. Constructing or exporting a material does not trigger chemistry expansion.
+Generate elemental and isotopic views from the original recipe: the flat elemental view
+discards enrichment details, so isotopically expanding that view assumes natural abundances
+again.
+See the [tabbed recipes](../examples/material-recipes.md) for measured amounts, natural
+abundances, mixed recipes, enriched compounds, and volume-basis expansion.
 
 ## Declarative modelling libraries and null values
 

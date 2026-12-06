@@ -2,7 +2,9 @@
 
 Physical material properties carry units and provenance in a `MaterialDefinition`. Geometry
 references that record by stable `material_id`, keeping the recipe JSON-compatible and
-avoiding duplicated property values.
+avoiding duplicated property values. For alternative definitions, see the tabbed
+[material recipes](material-recipes.md): minimal data, physical groups, external libraries,
+mixtures, isotopics, and initial/reference conditions.
 
 ```python
 """Define a unit-aware material and assign it to geometry by stable ID."""

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, fields, is_dataclass
-from math import isclose, isfinite
+from math import fsum, isclose, isfinite
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Literal, cast
 
@@ -86,18 +86,21 @@ def _data(value: Any) -> Any:  # ruff: ignore[any-type] - recursive JSON convers
 class CompositionComponent:
     """One isotope, element, or compound with a fraction in its parent's basis.
 
-    Names are explicit identifiers (e.g. ``U-235``, ``Fe``, ``H2O``), not parsed chemistry.
-    A nested composition can describe enriched elements or compound constituents.
+    Names are authored identifiers (e.g. ``U-235``, ``Fe``, ``H2O``). Expansion helpers
+    interpret chemical identities on request. A nested composition can describe enriched
+    elements or compound constituents. Density is required for volume-basis expansion.
     """
 
     name: str
     kind: Literal["isotope", "element", "compound"]
     fraction: float
     composition: Composition | None = None
+    density: Quantity | None = None
 
     def __post_init__(self) -> None:
         """Validate the authored values."""
         _text(self.name, "component name")
+        _nonnegative(self, {"density": "kg / m**3"})
         _require(self.kind in {"isotope", "element", "compound"}, "invalid component kind")
         _fraction(self.fraction)
         _require(
@@ -107,20 +110,62 @@ class CompositionComponent:
 
 
 @dataclass(frozen=True, slots=True)
+class CompositionAmount:
+    """An ingredient amount to normalize into a composition fraction.
+
+    ``amount`` may be a scalar Pint quantity (such as grams) or a bare relative amount.
+    One recipe must use quantities throughout or bare relative amounts throughout. The
+    factory converts compatible units for its basis and omits zero-amount ingredients.
+    """
+
+    name: str
+    kind: Literal["isotope", "element", "compound"]
+    amount: Quantity | float
+    composition: Composition | None = None
+    density: Quantity | None = None
+
+    def __post_init__(self) -> None:
+        """Validate identity; dimensional amounts are checked against the recipe basis."""
+        _text(self.name, "component name")
+        _nonnegative(self, {"density": "kg / m**3"})
+        _require(self.kind in {"isotope", "element", "compound"}, "invalid component kind")
+        _require(
+            self.kind != "isotope" or self.composition is None,
+            "an isotope cannot have a nested composition",
+        )
+
+
+def _ingredient_amount(value: object, unit: str) -> float:
+    if isinstance(value, pint.Quantity):
+        amount = _quantity(value, unit, "ingredient amount")
+    elif isinstance(value, (int, float)) and not isinstance(value, bool):
+        amount = float(value)
+    else:
+        message = "ingredient amounts must be scalar quantities or relative numbers"
+        raise InvalidGeometryError(message)
+    _require(isfinite(amount) and amount >= 0, "ingredient amounts must be finite and non-negative")
+    return amount
+
+
+@dataclass(frozen=True, slots=True)
 class Composition:
     """A complete mixture on one explicit basis; fractions must sum to one.
 
     Mass, mole, and volume fractions may mix kinds. Atom fractions describe only elements
     and isotopes. Each nested composition has its own basis and normalization.
-    No abundance lookup, stoichiometry expansion, or basis conversion is performed.
+    Use ``from_amounts`` to normalize measured quantities or relative amounts. The direct
+    constructor accepts already-normalized fractions. Chemistry expansion and conversion
+    to elemental/isotopic atom or mass fractions are explicit helper operations.
     """
 
     basis: Literal["mass", "atom", "mole", "volume"]
     components: tuple[CompositionComponent, ...]
+    provenance: Mapping[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         """Validate the authored values."""
         object.__setattr__(self, "components", tuple(self.components))
+        object.__setattr__(self, "provenance", MappingProxyType(dict(self.provenance)))
         _require(self.basis in {"mass", "atom", "mole", "volume"}, "invalid composition basis")
         _require(bool(self.components), "composition must contain components")
         identities = [(item.kind, item.name) for item in self.components]
@@ -132,6 +177,63 @@ class Composition:
         _require(
             self.basis != "atom" or all(item.kind != "compound" for item in self.components),
             "compound fractions require mass, mole, or volume basis",
+        )
+
+    @classmethod
+    def from_amounts(
+        cls,
+        *,
+        basis: Literal["mass", "atom", "mole", "volume"],
+        components: Iterable[CompositionAmount],
+    ) -> Composition:
+        """Normalize measured ingredient amounts or relative numbers into fractions.
+
+        Args:
+            basis: Mass (kg), atom counts (dimensionless), mole (mol), or volume (m³).
+            components: Ingredients using compatible quantities throughout, or bare relative
+                numbers throughout. Quantities may use different units on the same basis.
+
+        Returns:
+            A composition with fractions summing to one. Zero amounts are omitted; nested
+            compositions are retained. Inputs are not mutated. No chemistry data is needed.
+
+        Raises:
+            InvalidGeometryError: If the basis, amounts, units, identities, or resulting
+                composition are invalid, or the total amount is zero.
+        """
+        basis_units = {"mass": "kg", "atom": "", "mole": "mol", "volume": "m**3"}
+        if basis not in basis_units:
+            message = "invalid composition basis"
+            raise InvalidGeometryError(message)
+        ingredients = tuple(components)
+        if not ingredients:
+            message = "composition must contain ingredients"
+            raise InvalidGeometryError(message)
+        quantities = [isinstance(item.amount, pint.Quantity) for item in ingredients]
+        if any(quantities) and not all(quantities):
+            message = "cannot mix unit-bearing quantities and bare relative ingredient amounts"
+            raise InvalidGeometryError(message)
+        amounts = [_ingredient_amount(item.amount, basis_units[basis]) for item in ingredients]
+        scale = max(amounts)
+        if scale == 0:
+            message = "total ingredient amount must be positive"
+            raise InvalidGeometryError(message)
+        # Scale before summing so large finite relative amounts do not overflow.
+        scaled = [amount / scale for amount in amounts]
+        total = fsum(scaled)
+        return cls(
+            basis=basis,
+            components=tuple(
+                CompositionComponent(
+                    name=item.name,
+                    kind=item.kind,
+                    fraction=amount / total,
+                    composition=item.composition,
+                    density=item.density,
+                )
+                for item, amount, original in zip(ingredients, scaled, amounts, strict=True)
+                if original > 0
+            ),
         )
 
 

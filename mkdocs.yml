@@ -75,6 +75,7 @@ nav:
           - Evaluated mixed units: examples/evaluated-mixed-units.md
           - Validation and errors: examples/validation-errors.md
       - Materials and provenance:
+          - Material recipes: examples/material-recipes.md
           - Material assignment: examples/material-assignment.md
           - Built-object manifest: examples/object-manifest.md
           - Material and location assembly: examples/material-location-assembly.md
@@ -122,3 +123,5 @@ markdown_extensions:
       anchor_linenums: true
   - pymdownx.inlinehilite
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true

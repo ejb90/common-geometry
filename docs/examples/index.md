@@ -34,6 +34,9 @@ the optional `vscode` extra.
 
 ## Add materials, provenance, and semantics
 
+- [Material recipes](material-recipes.md) provides runnable tabs for reference and initial states,
+  mechanical and thermal data, modelling libraries, elementals, compounds, and isotopics.
+  It also normalises weighed ingredients and expands complete elemental/isotopic views.
 - [Material assignment](material-assignment.md) keeps unit-bearing properties separate from
   portable geometry metadata.
 - [Built-object manifest](object-manifest.md) exports names, assembly paths, positions,

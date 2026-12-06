@@ -259,7 +259,12 @@ class Build123dBackend:
             )
             return bd.mirror(mirrorable, about=plane, mode=bd.Mode.PRIVATE)
         if operation == "scale":
-            return bd.scale(inputs[0], by=cast("float", parameters["factor"]), mode=bd.Mode.PRIVATE)
+            return bd.scale(
+                inputs[0],
+                by=cast("float", parameters["factor"]),
+                about=(0, 0, 0),
+                mode=bd.Mode.PRIVATE,
+            )
         if operation == "union":
             return self._union(inputs)
         if operation == "difference":

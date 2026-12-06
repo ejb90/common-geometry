@@ -11,8 +11,10 @@ requires-python = ">=3.11,<3.15"
 authors = [{ name = "common-geometry contributors" }]
 dependencies = [
     "build123d>=0.13,<0.14",
+    "periodictable>=2,<3",
     "pint>=0.24,<1",
     "pydantic>=2.12,<3",
+    "pyparsing>=3,<4",
 ]
 
 [project.optional-dependencies]
@@ -102,6 +104,9 @@ preview = true
     "too-many-branches",
     "too-many-return-statements",
 ]
+"src/common_geometry/materials/chemistry.py" = [
+    "docstring-extraneous-exception", # Public helpers document delegated expansion errors.
+]
 "src/common_geometry/model/records.py" = [
     "builtin-argument-shadowing", # The specified public API requires `id=`.
     # Pydantic resolves these annotations when rebuilding recursive models.
@@ -145,3 +150,10 @@ unsound-assignment = "error"
 unsound-return = "error"
 unsound-yield = "error"
 unsupported-dynamic-base = "error"
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+fail_under = 95
+show_missing = true
